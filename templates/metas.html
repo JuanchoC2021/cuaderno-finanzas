@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuaderno — Metas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f7f3ea;
+  --paper-line: #e3dbc8;
+  --ink: #2b2620;
+  --ink-soft: #6b6354;
+  --rule: #d8cdb3;
+  --verde: #2f5d4f;
+  --verde-bg: #e3ede6;
+  --rojo: #8a3a2c;
+  --rojo-bg: #f2e3dd;
+  --acento: #c2693a;
+  --card: #fffdf7;
+  --dorado: #b8945f;
+  --dorado-bg: #f5ede0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--paper);
+  background-image: repeating-linear-gradient(180deg, transparent 0, transparent 38px, var(--paper-line) 39px);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  padding: 32px 24px 80px;
+}
+.wrap { max-width: 980px; margin: 0 auto; }
+
+header.top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 28px; flex-wrap: wrap; gap: 8px;
+}
+.titulo { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+.titulo span { color: var(--acento); }
+.fecha-hoy { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+.nav-tabs { display: flex; gap: 4px; }
+.nav-tab { font-size: 13px; font-weight: 600; color: var(--ink-soft); text-decoration: none; padding: 7px 14px; border-radius: 7px; transition: all 0.15s; }
+.nav-tab:hover { background: var(--card); color: var(--ink); }
+.nav-tab.activo { background: var(--ink); color: var(--paper); }
+
+.flash-wrap { margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
+.flash { font-size: 13px; padding: 10px 14px; border-radius: 6px; border-left: 3px solid; font-weight: 500; }
+.flash.success { background: var(--verde-bg); color: var(--verde); border-color: var(--verde); }
+.flash.error { background: var(--rojo-bg); color: var(--rojo); border-color: var(--rojo); }
+
+/* Layout */
+.main-grid { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+@media (max-width: 800px) { .main-grid { grid-template-columns: 1fr; } }
+
+/* Form card */
+.form-card {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 20px; position: sticky; top: 24px;
+}
+.form-card h2 { font-family: 'Fraunces', serif; font-size: 18px; margin-bottom: 16px; }
+.campo { margin-bottom: 14px; }
+.campo label.field-lbl { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 5px; font-weight: 500; }
+.campo input, .campo select {
+  width: 100%; padding: 9px 11px; border: 1px solid var(--rule); border-radius: 7px;
+  background: white; color: var(--ink); font-family: 'Inter', sans-serif; font-size: 14px;
+}
+.campo input:focus, .campo select:focus { outline: none; border-color: var(--acento); }
+.campo input[name="objetivo"], .campo input[name="actual"] { font-family: 'Space Mono', monospace; font-weight: 700; }
+.emoji-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 4px;
+}
+.emoji-opt { display: none; }
+.emoji-opt + label {
+  display: flex; align-items: center; justify-content: center;
+  height: 36px; border-radius: 7px; border: 1px solid var(--rule);
+  cursor: pointer; font-size: 18px; transition: all 0.12s; background: white;
+}
+.emoji-opt:checked + label { border-color: var(--acento); background: var(--dorado-bg); }
+.btn-submit {
+  width: 100%; padding: 11px; border-radius: 7px; border: none;
+  background: var(--ink); color: var(--paper); font-weight: 600; font-size: 14px;
+  cursor: pointer; transition: opacity 0.15s; margin-top: 4px;
+}
+.btn-submit:hover { opacity: 0.85; }
+
+/* Metas list */
+.metas-wrap h2 { font-family: 'Fraunces', serif; font-size: 18px; margin-bottom: 14px; }
+.metas-list { display: flex; flex-direction: column; gap: 14px; }
+
+.meta-card {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 20px 22px;
+  transition: box-shadow 0.15s;
+}
+.meta-card:hover { box-shadow: 0 2px 12px rgba(43,38,32,0.07); }
+.meta-card.completada { border-color: var(--verde); background: #f4faf6; }
+
+.meta-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.meta-emoji { font-size: 28px; line-height: 1; flex-shrink: 0; }
+.meta-info { flex: 1; min-width: 0; }
+.meta-nombre { font-family: 'Fraunces', serif; font-size: 17px; font-weight: 600; }
+.meta-badge {
+  display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px;
+  border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em;
+  margin-left: 8px; vertical-align: middle;
+}
+.meta-badge.completada { background: var(--verde-bg); color: var(--verde); }
+.meta-badge.en-progreso { background: var(--dorado-bg); color: var(--dorado); }
+.meta-acciones { display: flex; gap: 4px; }
+.meta-acciones button {
+  background: none; border: none; cursor: pointer; padding: 5px 7px;
+  color: var(--ink-soft); font-size: 14px; border-radius: 5px;
+}
+.meta-acciones button:hover { background: var(--paper-line); color: var(--ink); }
+
+/* Barra de progreso */
+.progreso-wrap { margin-bottom: 12px; }
+.progreso-nums {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 6px;
+}
+.progreso-actual { font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 700; color: var(--ink); }
+.progreso-objetivo { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--ink-soft); }
+.progreso-pct { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; color: var(--acento); }
+.barra-track {
+  height: 10px; background: var(--paper-line); border-radius: 999px; overflow: hidden;
+}
+.barra-fill {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--acento), var(--dorado));
+  transition: width 0.4s ease;
+}
+.meta-card.completada .barra-fill {
+  background: linear-gradient(90deg, var(--verde), #4a9e7f);
+}
+.progreso-faltante {
+  font-size: 12px; color: var(--ink-soft); margin-top: 6px;
+}
+.progreso-faltante.ok { color: var(--verde); font-weight: 600; }
+
+/* Aporte rápido */
+.aporte-row {
+  display: flex; gap: 8px; align-items: center; margin-top: 12px;
+  padding-top: 12px; border-top: 1px solid var(--paper-line);
+}
+.aporte-input {
+  flex: 1; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 7px;
+  font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700;
+  background: white; color: var(--ink);
+}
+.aporte-input:focus { outline: none; border-color: var(--acento); }
+.btn-aporte {
+  padding: 8px 14px; border-radius: 7px; border: none;
+  background: var(--ink); color: var(--paper); font-weight: 600; font-size: 13px;
+  cursor: pointer; white-space: nowrap; transition: opacity 0.15s;
+}
+.btn-aporte:hover { opacity: 0.85; }
+.meta-card.completada .aporte-row { display: none; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--ink-soft); }
+.empty-state .emoji { font-size: 36px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; line-height: 1.6; }
+
+/* Modal edición */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(43,38,32,0.45);
+  z-index: 50; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.abierto { display: flex; }
+.modal-box {
+  background: var(--card); border-radius: 12px; padding: 24px; width: 100%; max-width: 380px;
+}
+.modal-box h3 { font-family: 'Fraunces', serif; font-size: 18px; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+.modal-actions button { flex: 1; padding: 10px; border-radius: 7px; border: none; font-weight: 600; font-size: 13px; cursor: pointer; }
+.modal-actions .guardar { background: var(--ink); color: var(--paper); }
+.modal-actions .cancelar { background: var(--paper-line); color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="titulo">Cuaderno<span>.</span></div>
+    <nav class="nav-tabs">
+      <a href="{{ url_for('index') }}" class="nav-tab">Inicio</a>
+      <a href="{{ url_for('estadisticas') }}" class="nav-tab">Estadísticas</a>
+      <a href="{{ url_for('metas') }}" class="nav-tab activo">Metas</a>
+    </nav>
+    <div class="fecha-hoy">{{ hoy }}</div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-wrap">
+      {% for categoria, mensaje in messages %}
+        <div class="flash {{ categoria }}">{{ mensaje }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="main-grid">
+
+    <!-- Formulario nueva meta -->
+    <div class="form-card">
+      <h2>Nueva meta</h2>
+      <form action="{{ url_for('nueva_meta') }}" method="post">
+        <div class="campo">
+          <label class="field-lbl">Ícono</label>
+          <div class="emoji-grid">
+            {% set emojis = ['🎯','💻','✈️','🏠','🚗','📱','💰','🎓','🏋️','🎸','📷','🌍'] %}
+            {% for e in emojis %}
+            <input type="radio" name="emoji" id="em-{{ loop.index }}" value="{{ e }}" class="emoji-opt" {% if loop.first %}checked{% endif %}>
+            <label for="em-{{ loop.index }}">{{ e }}</label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="field-lbl" for="nombre">Nombre</label>
+          <input type="text" name="nombre" id="nombre" placeholder="Ej: MacBook Air M5" required>
+        </div>
+
+        <div class="campo">
+          <label class="field-lbl" for="objetivo">Objetivo ($)</label>
+          <input type="number" name="objetivo" id="objetivo" placeholder="2500000" min="1" step="1" required>
+        </div>
+
+        <div class="campo">
+          <label class="field-lbl" for="actual">Ya tengo ($) <span style="font-weight:400;color:var(--ink-soft)">(opcional)</span></label>
+          <input type="number" name="actual" id="actual" placeholder="0" min="0" step="1" value="0">
+        </div>
+
+        <button type="submit" class="btn-submit">Crear meta</button>
+      </form>
+    </div>
+
+    <!-- Lista de metas -->
+    <div class="metas-wrap">
+      <h2>Mis metas</h2>
+
+      {% if metas %}
+      <div class="metas-list">
+        {% for m in metas %}
+        {% set pct = [((m.actual / m.objetivo) * 100), 100] | min | round | int %}
+        {% set faltante = m.objetivo - m.actual %}
+
+        <div class="meta-card {{ 'completada' if m.completada else '' }}">
+          <div class="meta-header">
+            <div class="meta-emoji">{{ m.emoji }}</div>
+            <div class="meta-info">
+              <div class="meta-nombre">
+                {{ m.nombre }}
+                {% if m.completada %}
+                <span class="meta-badge completada">✓ Completada</span>
+                {% else %}
+                <span class="meta-badge en-progreso">En progreso</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="meta-acciones">
+              <button type="button" onclick="abrirModalEditar({{ m.id }})" title="Editar">✏️</button>
+              <button type="button" onclick="confirmarEliminar({{ m.id }})" title="Eliminar">🗑️</button>
+            </div>
+          </div>
+
+          <div class="progreso-wrap">
+            <div class="progreso-nums">
+              <span class="progreso-actual">{{ m.actual | moneda }}</span>
+              <span class="progreso-objetivo">de {{ m.objetivo | moneda }}</span>
+              <span class="progreso-pct">{{ pct }}%</span>
+            </div>
+            <div class="barra-track">
+              <div class="barra-fill" style="width: {{ pct }}%"></div>
+            </div>
+            {% if m.completada %}
+            <div class="progreso-faltante ok">🎉 ¡Meta alcanzada!</div>
+            {% else %}
+            <div class="progreso-faltante">Faltán {{ faltante | moneda }}</div>
+            {% endif %}
+          </div>
+
+          <div class="aporte-row">
+            <form action="{{ url_for('aportar_meta', meta_id=m.id) }}" method="post" style="display:contents">
+              <input type="number" name="aporte" class="aporte-input" placeholder="Sumar aporte..." min="1" step="1">
+              <button type="submit" class="btn-aporte">+ Aportar</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% else %}
+      <div class="empty-state">
+        <div class="emoji">🎯</div>
+        <p>Todavía no creaste ninguna meta.<br>Usá el formulario para definir tu primer objetivo.</p>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal edición -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box">
+    <h3>Editar meta</h3>
+    <form id="form-editar" method="post">
+      <div class="campo">
+        <label class="field-lbl">Ícono</label>
+        <div class="emoji-grid" id="emoji-grid-editar">
+          {% set emojis = ['🎯','💻','✈️','🏠','🚗','📱','💰','🎓','🏋️','🎸','📷','🌍'] %}
+          {% for e in emojis %}
+          <input type="radio" name="emoji" id="eme-{{ loop.index }}" value="{{ e }}" class="emoji-opt">
+          <label for="eme-{{ loop.index }}">{{ e }}</label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="campo">
+        <label class="field-lbl">Nombre</label>
+        <input type="text" name="nombre" id="e-nombre" required>
+      </div>
+      <div class="campo">
+        <label class="field-lbl">Objetivo ($)</label>
+        <input type="number" name="objetivo" id="e-objetivo" min="1" step="1" required>
+      </div>
+      <div class="campo">
+        <label class="field-lbl">Actual ($)</label>
+        <input type="number" name="actual" id="e-actual" min="0" step="1" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="cancelar" onclick="cerrarModal()">Cancelar</button>
+        <button type="submit" class="guardar">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<form id="form-eliminar" method="post" style="display:none"></form>
+
+<script>
+const overlay = document.getElementById('modal-overlay');
+const formEditar = document.getElementById('form-editar');
+
+async function abrirModalEditar(id) {
+  const resp = await fetch(`/api/meta/${id}`);
+  if (!resp.ok) return;
+  const meta = await resp.json();
+
+  document.getElementById('e-nombre').value = meta.nombre;
+  document.getElementById('e-objetivo').value = meta.objetivo;
+  document.getElementById('e-actual').value = meta.actual;
+
+  // Seleccionar emoji
+  document.querySelectorAll('#emoji-grid-editar input[type="radio"]').forEach(r => {
+    r.checked = r.value === meta.emoji;
+  });
+
+  formEditar.action = `/meta/${id}/editar`;
+  overlay.classList.add('abierto');
+}
+
+function cerrarModal() {
+  overlay.classList.remove('abierto');
+}
+
+overlay.addEventListener('click', (e) => {
+  if (e.target === overlay) cerrarModal();
+});
+
+function confirmarEliminar(id) {
+  if (!confirm('¿Eliminar esta meta? No se puede deshacer.')) return;
+  const form = document.getElementById('form-eliminar');
+  form.action = `/meta/${id}/eliminar`;
+  form.submit();
+}
+</script>
+
+</body>
+</html>

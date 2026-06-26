@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuaderno — Estadísticas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="/static/chart.min.js"></script><style>
+:root {
+  --paper: #f7f3ea;
+  --paper-line: #e3dbc8;
+  --ink: #2b2620;
+  --ink-soft: #6b6354;
+  --rule: #d8cdb3;
+  --verde: #2f5d4f;
+  --verde-bg: #e3ede6;
+  --rojo: #8a3a2c;
+  --rojo-bg: #f2e3dd;
+  --acento: #c2693a;
+  --card: #fffdf7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--paper);
+  background-image: repeating-linear-gradient(180deg, transparent 0, transparent 38px, var(--paper-line) 39px);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  padding: 32px 24px 80px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; }
+
+header.top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 28px; flex-wrap: wrap; gap: 8px;
+}
+.titulo { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+.titulo span { color: var(--acento); }
+.fecha-hoy { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+.nav-tabs { display: flex; gap: 4px; }
+.nav-tab { font-size: 13px; font-weight: 600; color: var(--ink-soft); text-decoration: none; padding: 7px 14px; border-radius: 7px; transition: all 0.15s; }
+.nav-tab:hover { background: var(--card); color: var(--ink); }
+.nav-tab.activo { background: var(--ink); color: var(--paper); }
+
+.resumen-mes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.stat-card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; }
+.stat-card .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-soft); margin-bottom: 6px; }
+.stat-card .val { font-family: 'Space Mono', monospace; font-size: 20px; font-weight: 700; }
+@media (max-width: 800px) { .resumen-mes { grid-template-columns: repeat(2, 1fr); } }
+
+.grid-graficos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 880px) { .grid-graficos { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 20px 22px; margin-bottom: 0;
+}
+.panel.ancho { grid-column: 1 / -1; }
+.panel h2 {
+  font-family: 'Fraunces', serif; font-size: 17px; margin-bottom: 4px;
+}
+.panel .sub { font-size: 12px; color: var(--ink-soft); margin-bottom: 16px; }
+.panel-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.panel-header-row h2 { margin-bottom: 4px; }
+.granularidad-toggle { display: flex; gap: 4px; background: var(--paper); border: 1px solid var(--rule); border-radius: 7px; padding: 3px; flex-shrink: 0; }
+.gran-btn {
+  font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 5px; border: none;
+  background: transparent; color: var(--ink-soft); cursor: pointer; transition: all 0.15s;
+}
+.gran-btn.activo { background: var(--ink); color: var(--paper); }
+.panel-canvas-wrap { position: relative; height: 280px; }
+.panel-canvas-wrap.chico { height: 220px; }
+
+.empty-mini {
+  display: flex; align-items: center; justify-content: center;
+  height: 220px; color: var(--ink-soft); font-size: 13px; text-align: center;
+  flex-direction: column; gap: 8px;
+}
+.empty-mini .emoji { font-size: 26px; }
+
+.leyenda-cat { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; }
+.leyenda-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-soft); }
+.leyenda-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.leyenda-item b { color: var(--ink); font-family: 'Space Mono', monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="titulo">Cuaderno<span>.</span></div>
+    <nav class="nav-tabs">
+      <a href="{{ url_for('index') }}" class="nav-tab">Inicio</a>
+      <a href="{{ url_for('estadisticas') }}" class="nav-tab activo">Estadísticas</a>
+      <a href="{{ url_for('metas') }}" class="nav-tab">Metas</a>
+    </nav>
+    <div class="fecha-hoy">{{ hoy }}</div>
+  </header>
+
+  <div class="resumen-mes" id="resumen-cards">
+    <div class="stat-card">
+      <div class="lbl">Ingresos totales</div>
+      <div class="val" style="color: var(--verde)" id="r-ingresos">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Gastos totales</div>
+      <div class="val" style="color: var(--rojo)" id="r-gastos">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Saldo</div>
+      <div class="val" id="r-saldo">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Movimientos registrados</div>
+      <div class="val" id="r-cantidad">—</div>
+    </div>
+  </div>
+
+  <div class="grid-graficos">
+
+    <div class="panel">
+      <h2>Gastos por categoría — este mes</h2>
+      <div class="sub">En qué se fue la plata durante el mes en curso.</div>
+      <div class="panel-canvas-wrap" id="wrap-categoria">
+        <canvas id="chart-categoria"></canvas>
+      </div>
+      <div class="leyenda-cat" id="leyenda-categoria"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header-row">
+        <div>
+          <h2>Ingresos vs. gastos</h2>
+          <div class="sub" id="sub-mensual">Comparativa mensual, últimos 6 meses.</div>
+        </div>
+        <div class="granularidad-toggle">
+          <button type="button" class="gran-btn activo" data-gran="mes" onclick="cambiarGranularidad('mes')">Por mes</button>
+          <button type="button" class="gran-btn" data-gran="dia" onclick="cambiarGranularidad('dia')">Por día</button>
+        </div>
+      </div>
+      <div class="panel-canvas-wrap" id="wrap-mensual">
+        <canvas id="chart-mensual"></canvas>
+      </div>
+    </div>
+
+    <div class="panel ancho">
+      <h2>Evolución del ahorro acumulado</h2>
+      <div class="sub">Cuánto vas acumulando mes a mes (ingresos − gastos), de forma corrida.</div>
+      <div class="panel-canvas-wrap" id="wrap-ahorro">
+        <canvas id="chart-ahorro"></canvas>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const COLORES_CATEGORIA = ['#2f5d4f', '#c2693a', '#8a3a2c', '#6b6354', '#a98f5c', '#4a6b7c', '#9b6a8f', '#b8945f'];
+let chartMensual = null;
+let granularidadActual = 'mes';
+
+function formatearMoneda(valor) {
+  const signo = valor < 0 ? '-' : '';
+  const abs = Math.round(Math.abs(valor));
+  return signo + '$' + abs.toLocaleString('es-AR');
+}
+
+function mostrarEmpty(wrapId, mensaje) {
+  const wrap = document.getElementById(wrapId);
+  wrap.innerHTML = `<div class="empty-mini"><div class="emoji">📊</div><p>${mensaje}</p></div>`;
+}
+
+function restaurarCanvas(wrapId, canvasId) {
+  const wrap = document.getElementById(wrapId);
+  if (!document.getElementById(canvasId)) {
+    wrap.innerHTML = `<canvas id="${canvasId}"></canvas>`;
+  }
+}
+
+async function cargarResumenYFijos() {
+  const resp = await fetch('/api/estadisticas');
+  const data = await resp.json();
+
+  document.getElementById('r-ingresos').textContent = formatearMoneda(data.resumen.total_ingresos);
+  document.getElementById('r-gastos').textContent = formatearMoneda(data.resumen.total_gastos);
+  const rSaldo = document.getElementById('r-saldo');
+  rSaldo.textContent = formatearMoneda(data.resumen.saldo);
+  rSaldo.style.color = data.resumen.saldo < 0 ? 'var(--rojo)' : 'var(--ink)';
+  document.getElementById('r-cantidad').textContent = data.resumen.cantidad_movimientos;
+
+  // Gráfico 1: gastos por categoría (dona) — mes actual
+  restaurarCanvas('wrap-categoria', 'chart-categoria');
+  if (data.por_categoria.labels.length === 0) {
+    mostrarEmpty('wrap-categoria', 'Todavía no hay gastos registrados este mes.');
+  } else {
+    new Chart(document.getElementById('chart-categoria'), {
+      type: 'doughnut',
+      data: {
+        labels: data.por_categoria.labels,
+        datasets: [{
+          data: data.por_categoria.valores,
+          backgroundColor: COLORES_CATEGORIA,
+          borderColor: '#fffdf7',
+          borderWidth: 2,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${formatearMoneda(ctx.parsed)}` } }
+        },
+        cutout: '62%',
+      }
+    });
+
+    const leyenda = document.getElementById('leyenda-categoria');
+    const total = data.por_categoria.valores.reduce((a, b) => a + b, 0);
+    leyenda.innerHTML = data.por_categoria.labels.map((lbl, i) => {
+      const pct = total > 0 ? Math.round((data.por_categoria.valores[i] / total) * 100) : 0;
+      return `<div class="leyenda-item">
+        <span class="leyenda-dot" style="background:${COLORES_CATEGORIA[i % COLORES_CATEGORIA.length]}"></span>
+        ${lbl} <b>${pct}%</b>
+      </div>`;
+    }).join('');
+  } 
+
+  // Gráfico 3: ahorro acumulado (línea + área)
+  restaurarCanvas('wrap-ahorro', 'chart-ahorro');
+  const hayAhorro = data.ahorro.mensual.some(v => v !== 0);
+  if (!hayAhorro) {
+    mostrarEmpty('wrap-ahorro', 'Registrá movimientos en distintos meses para ver la evolución del ahorro.');
+  } else {
+    new Chart(document.getElementById('chart-ahorro'), {
+      type: 'line',
+      data: {
+        labels: data.ahorro.labels,
+        datasets: [{
+          label: 'Ahorro acumulado',
+          data: data.ahorro.acumulado,
+          borderColor: '#c2693a',
+          backgroundColor: 'rgba(194,105,58,0.12)',
+          fill: true,
+          tension: 0.35,
+          pointBackgroundColor: '#c2693a',
+          pointRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const idx = ctx.dataIndex;
+                return [
+                  ` Acumulado: ${formatearMoneda(data.ahorro.acumulado[idx])}`,
+                  ` Ahorro del mes: ${formatearMoneda(data.ahorro.mensual[idx])}`,
+                ];
+              }
+            }
+          }
+        },
+        scales: {
+          y: { ticks: { callback: (v) => formatearMoneda(v) }, grid: { color: '#e3dbc8' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+}
+
+async function cargarMensual(granularidad) {
+  const resp = await fetch(`/api/estadisticas?granularidad=${granularidad}`);
+  const data = await resp.json();
+  const ev = data.evolucion;
+
+  document.getElementById('sub-mensual').textContent = granularidad === 'dia'
+    ? 'Día por día, mes en curso.'
+    : 'Comparativa mensual, últimos 6 meses.';
+
+  if (chartMensual) {
+    chartMensual.destroy();
+    chartMensual = null;
+  }
+
+  const hayDatos = ev.ingresos.some(v => v > 0) || ev.gastos.some(v => v > 0);
+  if (!hayDatos) {
+    const msj = granularidad === 'dia'
+      ? 'Todavía no hay movimientos este mes para mostrar por día.'
+      : 'Todavía no hay suficientes movimientos para comparar meses.';
+    mostrarEmpty('wrap-mensual', msj);
+    return;
+  }
+
+  restaurarCanvas('wrap-mensual', 'chart-mensual');
+  chartMensual = new Chart(document.getElementById('chart-mensual'), {
+    type: 'bar',
+    data: {
+      labels: ev.labels,
+      datasets: [
+        { label: 'Ingresos', data: ev.ingresos, backgroundColor: '#2f5d4f', borderRadius: 4 },
+        { label: 'Gastos', data: ev.gastos, backgroundColor: '#8a3a2c', borderRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 12 } } },
+        tooltip: { callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatearMoneda(ctx.parsed.y)}` } }
+      },
+      scales: {
+        y: { ticks: { callback: (v) => formatearMoneda(v) }, grid: { color: '#e3dbc8' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+function cambiarGranularidad(gran) {
+  if (gran === granularidadActual) return;
+  granularidadActual = gran;
+  document.querySelectorAll('.gran-btn').forEach(b => b.classList.toggle('activo', b.dataset.gran === gran));
+  cargarMensual(gran);
+}
+
+cargarResumenYFijos();
+cargarMensual('mes');
+</script>
+
+</body>
+</html>

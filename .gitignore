@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pyo
+finanzas.db
+.env
+venv/
+*.egg-info/

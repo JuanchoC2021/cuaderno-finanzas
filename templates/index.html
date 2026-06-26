@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuaderno — Finanzas personales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f7f3ea;
+  --paper-line: #e3dbc8;
+  --ink: #2b2620;
+  --ink-soft: #6b6354;
+  --rule: #d8cdb3;
+  --verde: #2f5d4f;
+  --verde-bg: #e3ede6;
+  --rojo: #8a3a2c;
+  --rojo-bg: #f2e3dd;
+  --acento: #c2693a;
+  --card: #fffdf7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--paper);
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0, transparent 38px, var(--paper-line) 39px);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  padding: 32px 24px 80px;
+}
+.wrap { max-width: 980px; margin: 0 auto; }
+
+/* ── HEADER ── */
+header.top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 28px; flex-wrap: wrap; gap: 8px;
+}
+.titulo {
+  font-family: 'Fraunces', serif;
+  font-size: 30px; font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.titulo span { color: var(--acento); }
+.fecha-hoy {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em;
+}
+.nav-tabs { display: flex; gap: 4px; }
+.nav-tab { font-size: 13px; font-weight: 600; color: var(--ink-soft); text-decoration: none; padding: 7px 14px; border-radius: 7px; transition: all 0.15s; }
+.nav-tab:hover { background: var(--card); color: var(--ink); }
+.nav-tab.activo { background: var(--ink); color: var(--paper); }
+
+/* ── FLASH MESSAGES ── */
+.flash-wrap { margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
+.flash {
+  font-size: 13px; padding: 10px 14px; border-radius: 6px;
+  border-left: 3px solid; font-weight: 500;
+}
+.flash.success { background: var(--verde-bg); color: var(--verde); border-color: var(--verde); }
+.flash.error { background: var(--rojo-bg); color: var(--rojo); border-color: var(--rojo); }
+
+/* ── SALDO HERO ── */
+.saldo-hero {
+  background: var(--ink); color: var(--paper);
+  border-radius: 14px; padding: 28px 32px;
+  margin-bottom: 20px;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 24px; flex-wrap: wrap;
+  position: relative; overflow: hidden;
+}
+.saldo-hero::before {
+  content: ''; position: absolute; top: -40%; right: -10%;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(194,105,58,0.25), transparent 70%);
+}
+.saldo-label {
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;
+  color: #c9c1ab; margin-bottom: 6px;
+}
+.saldo-monto {
+  font-family: 'Space Mono', monospace;
+  font-size: 42px; font-weight: 700; letter-spacing: -0.02em;
+  position: relative; z-index: 1;
+}
+.saldo-monto.negativo { color: #e0a08c; }
+.mini-stats { display: flex; gap: 24px; position: relative; z-index: 1; }
+.mini-stat { text-align: right; }
+.mini-stat .num { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; }
+.mini-stat .lbl { font-size: 11px; color: #c9c1ab; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+.mini-stat.in .num { color: #9fd4b8; }
+.mini-stat.out .num { color: #e0a08c; }
+
+/* ── RESUMEN DEL MES ── */
+.resumen-mes {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 16px 18px;
+}
+.stat-card .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-soft); margin-bottom: 6px; }
+.stat-card .val { font-family: 'Space Mono', monospace; font-size: 22px; font-weight: 700; }
+.stat-card.ahorro .val.positivo { color: var(--verde); }
+.stat-card.ahorro .val.negativo { color: var(--rojo); }
+
+/* ── LAYOUT PRINCIPAL ── */
+.main-grid { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
+@media (max-width: 800px) { .main-grid { grid-template-columns: 1fr; } .resumen-mes { grid-template-columns: 1fr; } }
+
+/* ── FORM CARD ── */
+.form-card {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 20px; position: sticky; top: 24px;
+}
+.form-card h2 {
+  font-family: 'Fraunces', serif; font-size: 18px; margin-bottom: 16px;
+}
+.tipo-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+.tipo-toggle input { display: none; }
+.tipo-toggle label {
+  flex: 1; text-align: center; padding: 9px 0; border-radius: 7px;
+  border: 1px solid var(--rule); cursor: pointer; font-size: 13px; font-weight: 600;
+  color: var(--ink-soft); transition: all 0.15s;
+}
+.tipo-toggle input:checked + label { color: white; border-color: transparent; }
+.tipo-toggle input#tipo-ingreso:checked + label { background: var(--verde); }
+.tipo-toggle input#tipo-gasto:checked + label { background: var(--rojo); }
+
+.campo { margin-bottom: 14px; }
+.campo label.field-lbl { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 5px; font-weight: 500; }
+.campo input, .campo select {
+  width: 100%; padding: 9px 11px; border: 1px solid var(--rule); border-radius: 7px;
+  background: white; color: var(--ink); font-family: 'Inter', sans-serif; font-size: 14px;
+}
+.campo input:focus, .campo select:focus { outline: none; border-color: var(--acento); }
+.campo input[name="monto"] { font-family: 'Space Mono', monospace; font-weight: 700; }
+
+.btn-submit {
+  width: 100%; padding: 11px; border-radius: 7px; border: none;
+  background: var(--ink); color: var(--paper); font-weight: 600; font-size: 14px;
+  cursor: pointer; transition: opacity 0.15s; margin-top: 4px;
+}
+.btn-submit:hover { opacity: 0.85; }
+
+/* ── HISTORIAL ── */
+.historial h2 {
+  font-family: 'Fraunces', serif; font-size: 18px; margin-bottom: 14px;
+}
+.tabla-wrap { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--ink-soft); padding: 12px 16px; border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+}
+tbody td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid var(--paper-line); }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: rgba(0,0,0,0.02); }
+.fecha-cell { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.tag {
+  display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 9px;
+  border-radius: 20px; text-transform: uppercase; letter-spacing: 0.03em;
+}
+.tag.ingreso { background: var(--verde-bg); color: var(--verde); }
+.tag.gasto { background: var(--rojo-bg); color: var(--rojo); }
+.categoria-cell { color: var(--ink-soft); font-size: 13px; }
+.monto-cell { font-family: 'Space Mono', monospace; font-weight: 700; text-align: right; white-space: nowrap; }
+.monto-cell.ingreso { color: var(--verde); }
+.monto-cell.gasto { color: var(--rojo); }
+.acciones-cell { text-align: right; white-space: nowrap; }
+.acciones-cell button {
+  background: none; border: none; cursor: pointer; padding: 4px 6px;
+  color: var(--ink-soft); font-size: 13px; border-radius: 5px;
+}
+.acciones-cell button:hover { background: var(--paper-line); color: var(--ink); }
+
+.empty-state { text-align: center; padding: 50px 20px; color: var(--ink-soft); }
+.empty-state .emoji { font-size: 32px; margin-bottom: 10px; }
+.empty-state p { font-size: 14px; }
+
+/* ── MODAL EDICIÓN ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(43,38,32,0.45);
+  z-index: 50; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.abierto { display: flex; }
+.modal-box {
+  background: var(--card); border-radius: 12px; padding: 24px; width: 100%; max-width: 380px;
+}
+.modal-box h3 { font-family: 'Fraunces', serif; font-size: 18px; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+.modal-actions button { flex: 1; padding: 10px; border-radius: 7px; border: none; font-weight: 600; font-size: 13px; cursor: pointer; }
+.modal-actions .guardar { background: var(--ink); color: var(--paper); }
+.modal-actions .cancelar { background: var(--paper-line); color: var(--ink); }
+.modal-actions .eliminar { background: var(--rojo); color: white; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="titulo">Cuaderno<span>.</span></div>
+    <nav class="nav-tabs">
+      <a href="{{ url_for('index') }}" class="nav-tab activo">Inicio</a>
+      <a href="{{ url_for('estadisticas') }}" class="nav-tab">Estadísticas</a>
+      <a href="{{ url_for('metas') }}" class="nav-tab">Metas</a>
+    </nav>
+    <div class="fecha-hoy">{{ hoy }}</div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-wrap">
+      {% for categoria, mensaje in messages %}
+        <div class="flash {{ categoria }}">{{ mensaje }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="saldo-hero">
+    <div>
+      <div class="saldo-label">Saldo disponible</div>
+      <div class="saldo-monto {{ 'negativo' if saldo < 0 else '' }}">{{ saldo | moneda }}</div>
+    </div>
+    <div class="mini-stats">
+      <div class="mini-stat in">
+        <div class="num">{{ total_ingresos | moneda }}</div>
+        <div class="lbl">Ingresos totales</div>
+      </div>
+      <div class="mini-stat out">
+        <div class="num">{{ total_gastos | moneda }}</div>
+        <div class="lbl">Gastos totales</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="resumen-mes">
+    <div class="stat-card">
+      <div class="lbl">Ingresos del mes</div>
+      <div class="val" style="color: var(--verde)">{{ ingresos_mes | moneda }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Gastos del mes</div>
+      <div class="val" style="color: var(--rojo)">{{ gastos_mes | moneda }}</div>
+    </div>
+    <div class="stat-card ahorro">
+      <div class="lbl">Ahorro del mes</div>
+      <div class="val {{ 'positivo' if ahorro_mes >= 0 else 'negativo' }}">{{ ahorro_mes | moneda }}</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <div class="form-card">
+      <h2>Nuevo movimiento</h2>
+      <form action="{{ url_for('nuevo_movimiento') }}" method="post" id="form-nuevo">
+        <div class="tipo-toggle">
+          <input type="radio" name="tipo" id="tipo-ingreso" value="ingreso" checked>
+          <label for="tipo-ingreso">Ingreso</label>
+          <input type="radio" name="tipo" id="tipo-gasto" value="gasto">
+          <label for="tipo-gasto">Gasto</label>
+        </div>
+
+        <div class="campo">
+          <label class="field-lbl" for="categoria">Categoría</label>
+          <select name="categoria" id="categoria" required></select>
+        </div>
+
+        <div class="campo">
+          <label class="field-lbl" for="monto">Monto</label>
+          <input type="number" name="monto" id="monto" placeholder="0" min="0.01" step="0.01" required>
+        </div>
+
+        <div class="campo">
+          <label class="field-lbl" for="fecha">Fecha</label>
+          <input type="date" name="fecha" id="fecha" value="{{ hoy }}" required>
+        </div>
+
+        <div class="campo">
+          <label class="field-lbl" for="descripcion">Descripción (opcional)</label>
+          <input type="text" name="descripcion" id="descripcion" placeholder="Ej: super, nafta, etc.">
+        </div>
+
+        <button type="submit" class="btn-submit">Registrar movimiento</button>
+      </form>
+    </div>
+
+    <div class="historial">
+      <h2>Historial de movimientos</h2>
+      <div class="tabla-wrap">
+        {% if movimientos %}
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Categoría</th>
+              <th>Descripción</th>
+              <th style="text-align:right">Monto</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in movimientos %}
+            <tr>
+              <td class="fecha-cell">{{ m.fecha }}</td>
+              <td><span class="tag {{ m.tipo }}">{{ m.tipo }}</span></td>
+              <td class="categoria-cell">{{ m.categoria }}</td>
+              <td class="categoria-cell">{{ m.descripcion or '—' }}</td>
+              <td class="monto-cell {{ m.tipo }}">{{ '+' if m.tipo == 'ingreso' else '−' }}{{ m.monto | moneda }}</td>
+              <td class="acciones-cell">
+                <button type="button" onclick="abrirModal({{ m.id }})" title="Editar">✏️</button>
+                <button type="button" onclick="confirmarEliminar({{ m.id }})" title="Eliminar">🗑️</button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+          <div class="emoji">📓</div>
+          <p>Todavía no registraste ningún movimiento.<br>Usá el formulario para anotar tu primer ingreso o gasto.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal de edición -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box">
+    <h3>Editar movimiento</h3>
+    <form id="form-editar" method="post">
+      <div class="tipo-toggle">
+        <input type="radio" name="tipo" id="etipo-ingreso" value="ingreso">
+        <label for="etipo-ingreso">Ingreso</label>
+        <input type="radio" name="tipo" id="etipo-gasto" value="gasto">
+        <label for="etipo-gasto">Gasto</label>
+      </div>
+      <div class="campo">
+        <label class="field-lbl">Categoría</label>
+        <select name="categoria" id="ecategoria" required></select>
+      </div>
+      <div class="campo">
+        <label class="field-lbl">Monto</label>
+        <input type="number" name="monto" id="emonto" min="0.01" step="0.01" required>
+      </div>
+      <div class="campo">
+        <label class="field-lbl">Fecha</label>
+        <input type="date" name="fecha" id="efecha" required>
+      </div>
+      <div class="campo">
+        <label class="field-lbl">Descripción</label>
+        <input type="text" name="descripcion" id="edescripcion">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="cancelar" onclick="cerrarModal()">Cancelar</button>
+        <button type="submit" class="guardar">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Form oculto para eliminar -->
+<form id="form-eliminar" method="post" style="display:none"></form>
+
+<script>
+const CATEGORIAS_INGRESO = {{ categorias_ingreso | tojson }};
+const CATEGORIAS_GASTO = {{ categorias_gasto | tojson }};
+
+function poblarCategorias(selectEl, tipo) {
+  const lista = tipo === 'ingreso' ? CATEGORIAS_INGRESO : CATEGORIAS_GASTO;
+  selectEl.innerHTML = lista.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+// Formulario nuevo movimiento
+const selectCategoria = document.getElementById('categoria');
+poblarCategorias(selectCategoria, 'ingreso');
+document.querySelectorAll('#form-nuevo input[name="tipo"]').forEach(radio => {
+  radio.addEventListener('change', () => poblarCategorias(selectCategoria, radio.value));
+});
+
+// Modal de edición
+const overlay = document.getElementById('modal-overlay');
+const formEditar = document.getElementById('form-editar');
+const eSelectCategoria = document.getElementById('ecategoria');
+
+document.querySelectorAll('#form-editar input[name="tipo"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    const catActual = eSelectCategoria.value;
+    poblarCategorias(eSelectCategoria, radio.value);
+    if ([...eSelectCategoria.options].some(o => o.value === catActual)) {
+      eSelectCategoria.value = catActual;
+    }
+  });
+});
+
+async function abrirModal(id) {
+  const resp = await fetch(`/api/movimiento/${id}`);
+  if (!resp.ok) return;
+  const mov = await resp.json();
+
+  document.getElementById(mov.tipo === 'ingreso' ? 'etipo-ingreso' : 'etipo-gasto').checked = true;
+  poblarCategorias(eSelectCategoria, mov.tipo);
+  eSelectCategoria.value = mov.categoria;
+  document.getElementById('emonto').value = mov.monto;
+  document.getElementById('efecha').value = mov.fecha;
+  document.getElementById('edescripcion').value = mov.descripcion || '';
+
+  formEditar.action = `/movimiento/${id}/editar`;
+  overlay.classList.add('abierto');
+}
+
+function cerrarModal() {
+  overlay.classList.remove('abierto');
+}
+
+overlay.addEventListener('click', (e) => {
+  if (e.target === overlay) cerrarModal();
+});
+
+function confirmarEliminar(id) {
+  if (!confirm('¿Eliminar este movimiento? No se puede deshacer.')) return;
+  const form = document.getElementById('form-eliminar');
+  form.action = `/movimiento/${id}/eliminar`;
+  form.submit();
+}
+</script>
+
+</body>
+</html>
