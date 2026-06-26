@@ -73,12 +73,9 @@ categorías, mayo y junio) para que los gráficos no se vean vacíos la primera
 vez que abrís la pestaña de Estadísticas. Los borrás cuando quieras desde
 la tabla del Inicio.
 
-## Siguiente paso (Fase 3, cuando quieras)
+## Siguiente paso
 
 Metas financieras: definir un objetivo (monto + nombre), ver progreso actual
 y cuánto falta. Encaja bien como una pestaña más al lado de Estadísticas.
 # cuaderno-finanzas
-# cuaderno-finanzas
-# cuaderno-finanzas
-# cuaderno-finanzas
-# cuaderno-finanzas
+
