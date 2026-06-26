@@ -77,3 +77,4 @@ la tabla del Inicio.
 
 Metas financieras: definir un objetivo (monto + nombre), ver progreso actual
 y cuánto falta. Encaja bien como una pestaña más al lado de Estadísticas.
+# cuaderno-finanzas
